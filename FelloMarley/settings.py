@@ -56,9 +56,11 @@ ALLOWED_HOSTS = [
 vercel_url = os.environ.get('VERCEL_URL')
 if vercel_url:
     ALLOWED_HOSTS.append(vercel_url.split(':')[0])
-    # AI configuration. Keep API keys in the hosting environment, never in Git.
+
+# AI configuration. Keep API keys in the hosting environment, never in Git.
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 OPENAI_MODEL = os.environ.get('OPENAI_MODEL')
+
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@govtracker.local')
