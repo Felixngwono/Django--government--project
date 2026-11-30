@@ -19,7 +19,6 @@ djangovenv/
 db.sqlite3
 *.log
 staticfiles/
-media/
 
 # Local AI vector DB
 chroma_db/
