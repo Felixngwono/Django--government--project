@@ -16,3 +16,4 @@ tzdata==2026.2
 whitenoise==6.8.0
 Django==4.2.30
 certifi
+django-cloudinary-storage==0.3.0
