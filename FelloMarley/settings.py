@@ -47,12 +47,11 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
         'ALLOWED_HOSTS',
-        '127.0.0.1,localhost,django-government-project.vercel.app'
+        '127.0.0.1,localhost,django-government-project.vercel.app,django-government-project-adu6.vercel.app'
     ).split(',')
     if host.strip()
 ]
 
-# Automatically allow the hostname assigned to the current Vercel deployment.
 vercel_url = os.environ.get('VERCEL_URL')
 if vercel_url:
     ALLOWED_HOSTS.append(vercel_url.split(':')[0])
