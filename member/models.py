@@ -1172,7 +1172,6 @@ class ReportIssue(models.Model):
     project           = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='issues')
     user              = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     issue_description = models.TextField()
-    evidence          = models.FileField(upload_to='issue_evidence/', null=True, blank=True)
     severity          = models.CharField(max_length=10, choices=SEVERITY_CHOICES, default='moderate')
     status            = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     assigned_to       = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
@@ -1195,6 +1194,39 @@ class ReportIssue(models.Model):
 
     def __str__(self):
         return f"Issue on {self.project.project_title} by {self.user.username if self.user else 'Anonymous'}"
+
+
+class IssueEvidence(models.Model):
+    """Multiple evidence files (images, videos, documents) backing a reported issue."""
+    FILE_KINDS = [
+        ('image', 'Image'),
+        ('video', 'Video'),
+        ('document', 'Document'),
+    ]
+
+    issue      = models.ForeignKey(ReportIssue, on_delete=models.CASCADE, related_name='evidence_files')
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='uploaded_issue_evidences')
+    file       = models.FileField(upload_to='issue_evidence/%Y/%m/')
+    file_kind  = models.CharField(max_length=10, choices=FILE_KINDS, default='image')
+    caption    = models.CharField(max_length=255, null=True, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['uploaded_at']
+
+    def __str__(self):
+        return f"{self.file_kind}: {self.file.name} for issue #{self.issue_id}"
+
+    def save(self, *args, **kwargs):
+        if not self.file_kind or self.file_kind == 'image':
+            name = (self.file.name or '').lower()
+            if any(name.endswith(ext) for ext in ('.mp4', '.mov', '.avi', '.mkv', '.webm')):
+                self.file_kind = 'video'
+            elif any(name.endswith(ext) for ext in ('.pdf', '.doc', '.docx', '.xls', '.xlsx', '.txt', '.csv')):
+                self.file_kind = 'document'
+            else:
+                self.file_kind = 'image'
+        super().save(*args, **kwargs)
 
 
 class IssueResponsePolicy(models.Model):

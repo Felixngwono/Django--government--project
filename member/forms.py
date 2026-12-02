@@ -624,7 +624,7 @@ class CitizenEvidenceForm(forms.ModelForm):
 class ReportIssueForm(forms.ModelForm):
     class Meta:
         model = ReportIssue
-        fields = ['title', 'project', 'issue_description', 'evidence']
+        fields = ['title', 'project', 'issue_description']
         widgets = {
             'issue_description': forms.Textarea(attrs={'rows': 5}),
         }
@@ -699,7 +699,7 @@ class IssueInlineForm(forms.ModelForm):
     """Compact issue form for inline use on the project details page."""
     class Meta:
         model = ReportIssue
-        fields = ['title', 'severity', 'issue_description', 'evidence']
+        fields = ['title', 'severity', 'issue_description']
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': INLINE_INPUT_CLASSES,
@@ -710,7 +710,6 @@ class IssueInlineForm(forms.ModelForm):
                 'class': INLINE_INPUT_CLASSES, 'rows': 3,
                 'placeholder': 'Describe the issue in detail...',
             }),
-            'evidence': forms.ClearableFileInput(attrs={'class': 'w-full text-xs text-slate-500'}),
         }
 
 class AuditLogForm(forms.ModelForm):

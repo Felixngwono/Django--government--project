@@ -46,7 +46,7 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, 
 
 from ai.project_analysis import generate_project_analyses
 from .forms import (AuditLogForm, BudgetForm, CitizenEvidenceForm, CommentForm, ContactUsForm, ContractorDocumentForm, ContractorPaymentRequestForm, ContractorProfileForm, ContractorRatingForm, ExpenseInlineForm, FeedbackForm, GovernmentAgencyForm, GovernmentRequestForm, IssueInlineForm, MediaForm, MilestoneForm, MilestoneInlineForm, MpesaCheckoutForm, MyUserCreationForm, NotificationForm, ProfessionalAccountRegistrationForm, ProgressReportForm, ProjectChangeRequestForm, ProjectCreationForm, ProjectDivisionForm, ProjectExpenseForm, ProjectInspectionForm, ProjectStageForm, ProjectStageInlineForm, ProjectTypeForm, ReportIssueForm, TeamsForm, TenderApplicationForm, TenderForm, TestimonialForm, UserManagementForm, participationForm,)
-from .models import (PDF, Announcement, AuditLog, Budget, BudgetRevision, CitizenEvidence, CitizenSubmission, Comment, Contractor, ContractorDocument, ContractorPaymentRequest, ContractorRating, DiscussionReply, DiscussionTopic, Feedback, GovernmentAgency, GovernmentRequest, IssueResponse, IssueResponsePolicy, Media, Milestone, MpesaCallback, MpesaPayment, Notification, Participation, ProgramImpact, ProgressReport, ProgressUpdate, Project, ProjectBaseline, ProjectCategory, ProjectChangeRequest, ProjectDocument, Project_Division, Project_type, ProjectExpense, ProjectInspection, ProjectRisk, ProjectStage, ProjectStatusHistory, ReportIssue, MilestoneStageEvidence, StageReport, StageReportAttachment, StageReportImage, Stakeholder, Team, Tender, TenderApplication, Testimonial, User,)
+from .models import (PDF, Announcement, AuditLog, Budget, BudgetRevision, CitizenEvidence, CitizenSubmission, Comment, Contractor, ContractorDocument, ContractorPaymentRequest, ContractorRating, DiscussionReply, DiscussionTopic, Feedback, GovernmentAgency, GovernmentRequest, IssueEvidence, IssueResponse, IssueResponsePolicy, Media, Milestone, MpesaCallback, MpesaPayment, Notification, Participation, ProgramImpact, ProgressReport, ProgressUpdate, Project, ProjectBaseline, ProjectCategory, ProjectChangeRequest, ProjectDocument, Project_Division, Project_type, ProjectExpense, ProjectInspection, ProjectRisk, ProjectStage, ProjectStatusHistory, ReportIssue, MilestoneStageEvidence, StageReport, StageReportAttachment, StageReportImage, Stakeholder, Team, Tender, TenderApplication, Testimonial, User,)
 from .workflow import DELETE_ROLES, OFFICER_ROLES, PROJECT_ROLES, PROJECT_WORKER_ROLES, TENDER_AWARD_ROLES, USER_MANAGEMENT_ROLES, _contractors_for_user, assigned_projects, apply_status_change, audit, blacklisted_contractor_for_application, contractor_assigned_to_project, contractor_is_blacklisted, has_role, is_forward_transition, notify, project_worker_assigned_to_project, record_request_status_change, refresh_project_status, role_required, user_assigned_to_project, user_has_permission
 from .models import ProjectStatusHistory
 from .mpesa import DarajaError, DarajaRejected, get_access_token, normalize_kenyan_phone, submit_b2c_payment, submit_stk_push
@@ -581,7 +581,7 @@ def feedback_details(request,pk):
     return render(request, 'feedback_details.html', {'feed': feed})
 
 def reportedissuesdetails(request,pk):
-    issues=get_object_or_404(ReportIssue,id=pk)
+    issues=get_object_or_404(ReportIssue.objects.prefetch_related('evidence_files__uploaded_by'),id=pk)
     return render(request,'reportedissuesdetails.html',context={'issues':issues})
 
 @login_required(login_url='login')
@@ -2640,7 +2640,7 @@ def project_detail(request, pk):
     documents = project.documents.all()
     progress_reports = project.progress_reports.all()
     risks = project.risks.all()
-    issues = project.issues.all()
+    issues = project.issues.prefetch_related('evidence_files__uploaded_by').all()
     tenders = project.tenders.all()
 
     # Documents split into image files (previewable) and file attachments
@@ -2899,10 +2899,37 @@ def project_detail(request, pk):
                     form.add_error(None, 'No response-time target is configured for this issue severity.')
                 else:
                     issue.save()
+
+                    # Save multiple evidence files (images, videos, documents)
+                    evidence_files = request.FILES.getlist('evidence_files')
+                    allowed_extensions = {
+                        '.pdf', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4',
+                        '.mov', '.avi', '.mkv', '.webm', '.doc', '.docx', '.xls', '.xlsx',
+                        '.txt', '.csv',
+                    }
+                    evidence_saved = 0
+                    for upload in evidence_files:
+                        extension = '.' + upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
+                        if extension not in allowed_extensions:
+                            messages.error(request, f"Unsupported evidence type: {upload.name}")
+                            continue
+                        if upload.size > 20 * 1024 * 1024:
+                            messages.error(request, f"Evidence {upload.name} exceeds the 20 MB limit.")
+                            continue
+                        IssueEvidence.objects.create(
+                            issue=issue,
+                            uploaded_by=request.user,
+                            file=upload,
+                        )
+                        evidence_saved += 1
+
                     audit(request, 'issue_reported', issue, project=project)
                     if project.created_by:
                         notify(project.created_by, 'issue', 'New project issue', issue.title, f'/issues/{issue.id}/')
-                    messages.success(request, "Issue reported successfully.")
+                    msg = "Issue reported successfully."
+                    if evidence_saved:
+                        msg += f" {evidence_saved} evidence file(s) attached."
+                    messages.success(request, msg)
                     return redirect('project_details', pk=project.id)
             messages.error(request, "Could not report issue — check the form fields.")
 
@@ -3238,6 +3265,53 @@ def contractor_project_works(request, pk):
             messages.error(request, f'Unable to update report: {error}')
         return redirect(reports_url)
 
+    if request.method == 'POST' and request.POST.get('action') == 'issue_add':
+        form = IssueInlineForm(request.POST)
+        if form.is_valid():
+            issue = form.save(commit=False)
+            issue.project = project
+            issue.user = request.user
+            try:
+                issue.response_due_at = _issue_response_deadline(issue.severity)
+            except IssueResponsePolicy.DoesNotExist:
+                form.add_error(None, 'No response-time target is configured for this issue severity.')
+            else:
+                issue.save()
+
+                # Save multiple evidence files (images, videos, documents)
+                evidence_files = request.FILES.getlist('evidence_files')
+                allowed_extensions = {
+                    '.pdf', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4',
+                    '.mov', '.avi', '.mkv', '.webm', '.doc', '.docx', '.xls', '.xlsx',
+                    '.txt', '.csv',
+                }
+                evidence_saved = 0
+                for upload in evidence_files:
+                    extension = '.' + upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
+                    if extension not in allowed_extensions:
+                        messages.error(request, f"Unsupported evidence type: {upload.name}")
+                        continue
+                    if upload.size > 20 * 1024 * 1024:
+                        messages.error(request, f"Evidence {upload.name} exceeds the 20 MB limit.")
+                        continue
+                    IssueEvidence.objects.create(
+                        issue=issue,
+                        uploaded_by=request.user,
+                        file=upload,
+                    )
+                    evidence_saved += 1
+
+                audit(request, 'issue_reported', issue, project=project)
+                if project.created_by:
+                    notify(project.created_by, 'issue', 'New project issue', issue.title, f'/issues/{issue.id}/')
+                msg = "Issue reported successfully."
+                if evidence_saved:
+                    msg += f" {evidence_saved} evidence file(s) attached."
+                messages.success(request, msg)
+                return redirect(f"{reverse('contractor_project_works', args=[project.pk])}?tab=overview")
+        messages.error(request, "Could not report issue — check the form fields.")
+        return redirect(f"{reverse('contractor_project_works', args=[project.pk])}?tab=overview")
+
     # The contractor's own work record on this project
     my_reports = StageReport.objects.filter(
         project=project, reported_by=request.user
@@ -3254,7 +3328,7 @@ def contractor_project_works(request, pk):
 
     stages = project.stages.prefetch_related('milestones').all()
     milestones = project.milestones.all()
-    issues = project.issues.all()
+    issues = project.issues.prefetch_related('evidence_files__uploaded_by').all()
     media = project.media.all()
     image_media = media.filter(media_type='image')
     documents = project.documents.all()
@@ -3432,9 +3506,37 @@ def add_report_issue(request):
                 form.add_error(None, 'No response-time target is configured for this issue severity.')
             else:
                 issue.save()
+
+                # Save multiple evidence files (images, videos, documents)
+                evidence_files = request.FILES.getlist('evidence_files')
+                allowed_extensions = {
+                    '.pdf', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4',
+                    '.mov', '.avi', '.mkv', '.webm', '.doc', '.docx', '.xls', '.xlsx',
+                    '.txt', '.csv',
+                }
+                evidence_saved = 0
+                for upload in evidence_files:
+                    extension = '.' + upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
+                    if extension not in allowed_extensions:
+                        form.add_error(None, f"Unsupported evidence type: {upload.name}")
+                        continue
+                    if upload.size > 20 * 1024 * 1024:
+                        form.add_error(None, f"Evidence {upload.name} exceeds the 20 MB limit.")
+                        continue
+                    IssueEvidence.objects.create(
+                        issue=issue,
+                        uploaded_by=request.user,
+                        file=upload,
+                    )
+                    evidence_saved += 1
+
+                if form.errors:
+                    return render(request, 'report_issue.html', {'form': form})
+
                 audit(request, 'issue_reported', issue, project=issue.project)
                 if issue.project.created_by:
                     notify(issue.project.created_by, 'issue', 'New project issue', issue.title, f'/issues/{issue.id}/')
+                messages.success(request, f"Issue reported successfully{f' with {evidence_saved} evidence file(s)' if evidence_saved else ''}.")
                 return redirect('issue_list')
 
     return render(request, 'report_issue.html', {'form': form})
@@ -3442,7 +3544,7 @@ def add_report_issue(request):
 @login_required(login_url='login')
 def issue_detail(request, issue_id):
     issue = get_object_or_404(
-        ReportIssue.objects.select_related('project', 'user', 'assigned_to'),
+        ReportIssue.objects.select_related('project', 'user', 'assigned_to').prefetch_related('evidence_files__uploaded_by'),
         id=issue_id,
     )
     is_officer = request.user.is_superuser or request.user.role in OFFICER_ROLES

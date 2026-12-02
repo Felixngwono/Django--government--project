@@ -803,7 +803,7 @@
           </div>
 
           <!-- Inline: Add Issue -->
-          <form x-show="addIssue" x-transition method="post" class="rounded-2xl bg-amber-50/60 border border-amber-200 p-5 space-y-3">
+          <form x-show="addIssue" x-transition method="post" enctype="multipart/form-data" class="rounded-2xl bg-amber-50/60 border border-amber-200 p-5 space-y-3">
             {% csrf_token %}
             <input type="hidden" name="action" value="issue_add">
             <div>
@@ -813,6 +813,11 @@
             <div>
               <label class="text-[11px] font-bold text-slate-500 uppercase">Description</label>
               {{ issue_form.issue_description }}
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Evidence (photos / videos / documents — up to 20 MB each)</label>
+              <input type="file" name="evidence_files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.mov,.avi,.mkv,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" class="mt-1 w-full rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 focus:border-amber-400 outline-none">
+              <p class="mt-1 text-[10px] text-slate-500">Attach photos, videos, or documents that support your report.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
@@ -844,6 +849,16 @@
                     </span>
                   </div>
                   <p class="text-slate-600 leading-relaxed text-[11px] line-clamp-2">{{ iss.issue_description }}</p>
+                  {% if iss.evidence_files.all %}
+                  <div class="mt-2 flex gap-2 flex-wrap">
+                    {% for ev in iss.evidence_files.all %}
+                    <div class="flex items-center gap-1 px-2 py-1 rounded bg-slate-100 text-[10px] font-semibold text-slate-600">
+                      <iconify-icon icon="solar:{% if ev.file_kind == 'video' %}video-bold{% elif ev.file_kind == 'document' %}document-text-bold{% else %}image-bold{% endif %}-bold" class="text-slate-400"></iconify-icon>
+                      {{ ev.file.name|cut:"issue_evidence/"|truncatechars:20 }}
+                    </div>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
 
                   <!-- Inline: Edit Issue -->
                   <form x-show="open" x-transition method="post" class="pt-2 border-t border-amber-200 space-y-2">

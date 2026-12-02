@@ -73,14 +73,16 @@
         <p class="text-slate-700 leading-relaxed whitespace-pre-line">{{ issues.issue_description }}</p>
       </div>
 
-      {% if issues.evidence %}
+      {% if issues.evidence_files.all %}
       <div>
         <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Evidence</h3>
-        <a href="{{ issues.evidence.url }}" target="_blank"
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+        {% for ev in issues.evidence_files.all %}
+        <a href="{{ ev.file.url }}" target="_blank"
+           class="inline-block mt-1 items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
           <iconify-icon icon="solar:paperclip-bold-duotone" class="text-base text-blue-500"></iconify-icon>
-          View attached evidence
+          {{ ev.file.name|cut:"issue_evidence/" }}
         </a>
+        {% endfor %}
       </div>
       {% endif %}
 

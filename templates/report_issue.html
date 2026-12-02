@@ -81,9 +81,9 @@
         </div>
 
         <div>
-          <label class="form-label">Evidence (photo / document — optional)</label>
-          {{ form.evidence }}
-          {% if form.evidence.errors %}<p class="text-rose-600 text-xs mt-1">{{ form.evidence.errors.0 }}</p>{% endif %}
+          <label class="form-label">Evidence (photos / videos / documents — multiple files, up to 20 MB each)</label>
+          <input type="file" name="evidence_files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.mov,.avi,.mkv,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" class="form-input">
+          <p class="text-xs text-slate-500 mt-1">Attach photos, videos, or documents that support your report.</p>
         </div>
 
         <div class="flex items-center gap-3 pt-2">

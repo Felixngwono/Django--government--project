@@ -165,6 +165,7 @@
         <button class="project-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-slate-500" id="tab-finance" role="tab" aria-controls="panel-finance" aria-selected="false" data-project-tab="finance" tabindex="-1">Finance</button>
         <button class="project-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-slate-500" id="tab-inspections" role="tab" aria-controls="panel-inspections" aria-selected="false" data-project-tab="inspections" tabindex="-1">Inspections</button>
         <button class="project-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-slate-500" id="tab-documents" role="tab" aria-controls="panel-documents" aria-selected="false" data-project-tab="documents" tabindex="-1">Documents</button>
+        <button class="project-tab shrink-0 rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-slate-500" id="tab-issues" role="tab" aria-controls="panel-issues" aria-selected="false" data-project-tab="issues" tabindex="-1">Issues &amp; Discrepancies</button>
       </nav>
 
       <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-project-panel="overview" class="grid gap-5 lg:grid-cols-3">
@@ -577,6 +578,86 @@
             </div>
             {% empty %}<p class="py-8 text-center text-sm text-slate-500">No project documents are available yet.</p>{% endfor %}
           </div>
+        </article>
+      </section>
+
+      <section id="panel-issues" role="tabpanel" aria-labelledby="tab-issues" data-project-panel="issues" hidden class="space-y-5">
+        <!-- Report a new issue / discrepancy -->
+        <article class="rounded-2xl border border-amber-100 bg-amber-50 p-5 shadow-sm md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Report a Site Issue / Discrepancy</h2>
+              <p class="mt-1 text-sm text-slate-600">Flag quality, safety, or progress concerns on this project. Attach photos, videos, or documents as evidence.</p>
+            </div>
+          </div>
+          <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="issue_add">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Title</label>
+                {{ issue_form.title }}
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Severity</label>
+                {{ issue_form.severity }}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Description</label>
+              {{ issue_form.issue_description }}
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Evidence (photos / videos / documents — multiple files, up to 20 MB each)</label>
+              <input type="file" name="evidence_files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.mov,.avi,.mkv,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" class="mt-1 w-full rounded-xl border border-dashed border-amber-300 bg-white px-3 py-2 text-sm text-slate-600 focus:border-amber-400 outline-none">
+              <p class="mt-1 text-[10px] text-slate-500">Attach photos, videos, or documents that support your report.</p>
+            </div>
+            {% if issue_form.non_field_errors %}<div class="text-rose-600 text-xs">{{ issue_form.non_field_errors }}</div>{% endif %}
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-sm shadow-amber-200 transition">Report Issue</button>
+          </form>
+        </article>
+
+        <!-- Existing issues -->
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900">Reported Issues</h2>
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ issues|length }} total</span>
+          </div>
+          {% if issues %}
+            <div class="space-y-3">
+              {% for iss in issues %}
+              <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <span class="font-bold text-slate-900 text-sm line-clamp-1">{{ iss.title }}</span>
+                    <p class="text-slate-600 text-[11px] leading-relaxed line-clamp-2">{{ iss.issue_description }}</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 shrink-0">{{ iss.severity|default:"Moderate" }}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-500">
+                  <span>Reported {{ iss.created_at|date:"d M Y" }}</span>
+                  <span class="w-px h-3 bg-slate-300 mx-1"></span>
+                  <span class="text-slate-400">{{ iss.get_status_display }}</span>
+                </div>
+                {% if iss.evidence_files.all %}
+                <div class="mt-2 flex gap-2 flex-wrap">
+                  {% for ev in iss.evidence_files.all %}
+                  <div class="flex items-center gap-1 px-2 py-1 rounded bg-slate-100 text-[10px] font-semibold text-slate-600">
+                    <iconify-icon icon="solar:{% if ev.file_kind == 'video' %}video-bold{% elif ev.file_kind == 'document' %}document-text-bold{% else %}image-bold{% endif %}-bold" class="text-slate-400"></iconify-icon>
+                    {{ ev.file.name|cut:"issue_evidence/"|truncatechars:20 }}
+                  </div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-10">
+              <iconify-icon icon="solar:shield-check-bold" class="text-4xl text-slate-200 mb-3"></iconify-icon>
+              <p class="text-sm text-slate-500">No issues reported yet. Use the form above to flag a discrepancy.</p>
+            </div>
+          {% endif %}
         </article>
       </section>
 

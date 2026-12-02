@@ -56,7 +56,14 @@
             <div><dt class="inline text-slate-500">Assigned to: </dt><dd class="inline font-semibold">{% if issue.assigned_to %}{{ issue.assigned_to.full_name|default:issue.assigned_to.username }}{% else %}Not assigned{% endif %}</dd></div>
             <div><dt class="inline text-slate-500">Response target: </dt><dd class="inline font-semibold">{% if issue.response_due_at %}<time datetime="{{ issue.response_due_at|date:'c' }}">{{ issue.response_due_at|date:"M d, Y H:i" }}</time>{% else %}Not configured{% endif %}</dd></div>
         </dl>
-        {% if issue.evidence %}<a class="mt-4 inline-block font-semibold text-blue-700 underline" href="{{ issue.evidence.url }}">Open attached evidence</a>{% endif %}
+        {% if issue.evidence_files.all %}
+        <div class="mt-4 space-y-2">
+          <p class="font-semibold text-blue-700 text-sm">Attached Evidence:</p>
+          {% for ev in issue.evidence_files.all %}
+          <a class="mt-1 inline-block font-semibold text-blue-700 underline" href="{{ ev.file.url }}" target="_blank">{{ ev.file.name|cut:"issue_evidence/" }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
         {% if issue.resolution_notes %}<p class="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"><strong>Resolution:</strong> {{ issue.resolution_notes }}</p>{% endif %}
     </section>
 
