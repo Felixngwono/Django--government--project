@@ -597,72 +597,89 @@ def notifications(request):
     return render(request, 'notifications.html', {'notifications': notifications_qs})
 
 def welcomingpage(request):
-    comment = Comment.objects.all()[:5]
-    projects = (
-        Project.objects
-        .filter(is_public=True)
-        .only('project_title', 'project_description', 'images', 'cover_image', 'project_status', 'project_location', 'project_Budgeting', 'implementing_agency', 'category')
-        .select_related('category')
-        .annotate(
-            stage_progress=Coalesce(
-                Subquery(
-                    ProgressUpdate.objects.filter(project=OuterRef('pk')).order_by('-date_reported').values('progress_percentage')[:1]
-                ),
-                Value(0),
+    try:
+        comment = Comment.objects.all()[:5]
+        projects = (
+            Project.objects
+            .filter(is_public=True)
+            .only('project_title', 'project_description', 'images', 'cover_image', 'project_status', 'project_location', 'project_Budgeting', 'implementing_agency', 'category')
+            .select_related('category')
+            .annotate(
+                stage_progress=Coalesce(
+                    Subquery(
+                        ProgressUpdate.objects.filter(project=OuterRef('pk')).order_by('-date_reported').values('progress_percentage')[:1]
+                    ),
+                    Value(0),
+                )
             )
+            .order_by('-created_at')[:6]
         )
-        .order_by('-created_at')[:6]
-    )
-    # Clean stray quote fragments sometimes present in stored descriptions.
-    for _p in projects:
-        if _p.project_description:
-            _p.project_description = _p.project_description.strip().strip('"').strip()
-    testimonials = Testimonial.objects.filter(is_approved=True).only('name', 'content', 'image', 'rating', 'is_featured').order_by('-is_featured', '-created_at')[:5]
-    public_projects = Project.objects.filter(is_public=True)
-    project_metrics = {
-        'total': public_projects.count(),
-        'ongoing': public_projects.filter(project_status='ongoing').count(),
-        'completed': public_projects.filter(project_status='completed').count(),
-        'locations': public_projects.exclude(project_location__isnull=True).exclude(project_location='').values('project_location').distinct().count(),
-        'budget': public_projects.aggregate(total=Sum('project_Budgeting'))['total'] or 0,
-    }
+        # Clean stray quote fragments sometimes present in stored descriptions.
+        for _p in projects:
+            if _p.project_description:
+                _p.project_description = _p.project_description.strip().strip('"').strip()
+        testimonials = Testimonial.objects.filter(is_approved=True).only('name', 'content', 'image', 'rating', 'is_featured').order_by('-is_featured', '-created_at')[:5]
+        public_projects = Project.objects.filter(is_public=True)
+        project_metrics = {
+            'total': public_projects.count(),
+            'ongoing': public_projects.filter(project_status='ongoing').count(),
+            'completed': public_projects.filter(project_status='completed').count(),
+            'locations': public_projects.exclude(project_location__isnull=True).exclude(project_location='').values('project_location').distinct().count(),
+            'budget': public_projects.aggregate(total=Sum('project_Budgeting'))['total'] or 0,
+        }
 
-    # Categories with icons for the quick-filter chips
-    categories = ProjectCategory.objects.all()[:8]
+        # Categories with icons for the quick-filter chips
+        categories = ProjectCategory.objects.all()[:8]
 
-    # Featured project spotlight (most recently updated ongoing project with media)
-    featured_project = (
-        Project.objects
-        .filter(is_public=True, project_status__in=['ongoing', 'delayed'])
-        .exclude(project_title__isnull=True)
-        .order_by('-progress_update')
-        .first()
-    )
+        # Featured project spotlight (most recently updated ongoing project with media)
+        featured_project = (
+            Project.objects
+            .filter(is_public=True, project_status__in=['ongoing', 'delayed'])
+            .exclude(project_title__isnull=True)
+            .order_by('-progress_update')
+            .first()
+        )
 
-    # Latest update ticker items
-    recent_updates = (
-        ProgressUpdate.objects
-        .select_related('project')
-        .order_by('-date_reported')[:8]
-    )
+        # Latest update ticker items
+        recent_updates = (
+            ProgressUpdate.objects
+            .select_related('project')
+            .order_by('-date_reported')[:8]
+        )
 
-    # Approved testimonials count + average rating for social proof
-    rating_stats = Testimonial.objects.filter(is_approved=True).aggregate(
-        count=Count('id'), avg=Avg('rating')
-    )
+        # Approved testimonials count + average rating for social proof
+        rating_stats = Testimonial.objects.filter(is_approved=True).aggregate(
+            count=Count('id'), avg=Avg('rating')
+        )
 
-    # Counties for the map pins
-    county_projects = (
-        Project.objects
-        .filter(is_public=True)
-        .exclude(project_location__isnull=True)
-        .exclude(project_location='')
-        .values('project_location')
-        .annotate(n=Count('id'))
-        .order_by('-n')[:10]
-    )
+        # Counties for the map pins
+        county_projects = (
+            Project.objects
+            .filter(is_public=True)
+            .exclude(project_location__isnull=True)
+            .exclude(project_location='')
+            .values('project_location')
+            .annotate(n=Count('id'))
+            .order_by('-n')[:10]
+        )
 
-    latest_update = public_projects.aggregate(latest=Max('progress_update'))['latest']
+        latest_update = public_projects.aggregate(latest=Max('progress_update'))['latest']
+    except Exception:  # noqa: BLE001 — never let a DB outage take down the home page
+        logger.exception("welcomingpage DB query failed; rendering with empty fallback.")
+        comment = []
+        projects = []
+        testimonials = []
+        public_projects = Project.objects.none()
+        project_metrics = {
+            'total': 0, 'ongoing': 0, 'completed': 0,
+            'locations': 0, 'budget': 0,
+        }
+        categories = ProjectCategory.objects.none()
+        featured_project = None
+        recent_updates = []
+        rating_stats = {'count': 0, 'avg': 0}
+        county_projects = []
+        latest_update = None
 
     return render(
         request,
