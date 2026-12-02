@@ -1,4 +1,5 @@
 {% load static %}
+{% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="{% static 'css/welcome.css' %}">
+  <link rel="stylesheet" href="{% static 'css/welcome.css' %}?v=20261202-fullpage2">
 
 </head>
 <body>
@@ -167,18 +168,31 @@
         </div>
 
         <p id="no-results" class="hidden mt-6 rounded-2xl border border-dashed border-[#10252a]/20 bg-white p-8 text-center text-slate-500">No projects match your search yet — try a different county or category.</p>
-        <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3" id="project-grid">
+        <div class="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3" id="project-grid">
           {% for project in projects %}
-          <article class="project-card overflow-hidden rounded-2xl border border-[#10252a]/10 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl reveal" data-category="{{ project.category.name|lower|default:'all' }}">
-            <div class="relative h-48 w-auto shrink-0 overflow-hidden bg-[#dce9df]">{% if project.images %}<img src="{{ project.images.url }}" alt="{{ project.project_title }}" class="absolute inset-0 h-full w-full object-cover">{% elif project.cover_image %}<img src="{{ project.cover_image.url }}" alt="{{ project.project_title }}" class="absolute inset-0 h-full w-full object-cover">{% else %}<div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#dce9df] to-[#bccfc4] text-[#10252a]/35" aria-hidden="true"><i class="fas fa-building text-5xl"></i></div>{% endif %}<span class="absolute left-4 top-4 rounded-md bg-[#f6f5ef] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#10252a]">{{ project.get_project_status_display|default:'Project update' }}</span></div>
-            <div class="p-5"><div class="flex items-start justify-between gap-3"><h3 class="display text-xl font-bold leading-tight">{{ project.project_title|default:'Untitled public project' }}</h3><i class="fas fa-arrow-up-right-from-square mt-1 text-sm text-[#ef6c45]"></i></div><p class="mt-2 text-sm text-slate-500"><i class="fas fa-location-dot mr-1 text-[#ef6c45]"></i>{{ project.project_location|default:'Location to be confirmed' }}</p><p class="mt-4 line-clamp-2 text-sm leading-6 text-slate-600">{{ project.project_description|default:'A public development project being tracked through GovTracker.' }}</p>
+          <article class="project-card relative overflow-hidden rounded-2xl border border-[#10252a]/8 bg-white shadow-sm transition-all hover:-translate-y-2 hover:shadow-2xl reveal" data-category="{{ project.category.name|lower|default:'all' }}">
+            <div class="relative h-80 shrink-0 overflow-hidden bg-[#f6f5ef] group">
+              {% if project.images %}<img src="{{ project.images.url }}" alt="{{ project.project_title }}" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+              {% elif project.cover_image %}<img src="{{ project.cover_image.url }}" alt="{{ project.project_title }}" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+              {% else %}<div class="absolute inset-0 flex items-center justify-center bg-[#f6f5ef]"><i class="fas fa-building text-5xl text-[#10252a]/20"></i></div>{% endif %}
+              <span class="absolute left-5 top-5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg backdrop-blur-sm {% if project.project_status == 'ongoing' %}bg-emerald-600{% elif project.project_status == 'completed' %}bg-green-600{% elif project.project_status == 'delayed' %}bg-amber-600{% elif project.project_status == 'upcoming' %}bg-indigo-600{% elif project.project_status == 'stalled' or project.project_status == 'suspended' %}bg-red-600{% else %}bg-slate-600{% endif %}">{{ project.get_project_status_display|default:'Project update' }}</span>
+              <a href="{% url 'registrationpage' %}" class="absolute right-5 top-5 p-2.5 bg-white/90 rounded-full text-[#10252a] opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-white shadow-sm"><i class="fas fa-arrow-up-right-from-square text-sm"></i></a>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="display text-xl font-bold leading-tight text-[#10252a] group-hover:text-[#ef6c45] transition-colors">{{ project.project_title|default:'Untitled public project' }}</h3>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#ef6c45] bg-[#ef6c45]/10 px-2 py-1 rounded">View</span>
+              </div>
+              <p class="mt-2.5 text-sm text-slate-500 flex items-center gap-1.5"><i class="fas fa-location-dot text-[#ef6c45] text-xs"></i>{{ project.project_location|default:'Location to be confirmed' }}</p>
+              <p class="mt-5 line-clamp-2 text-sm leading-6 text-slate-600">{{ project.project_description|default:'A public development project being tracked through GovTracker.' }}</p>
               {% if project.stage_progress %}
-              <div class="mt-4"><div class="mb-1.5 flex  justify-between text-[11px] font-bold"><span class="uppercase tracking-wider text-slate-400">Progress</span><span class="text-[#ef6c45]">{{ project.stage_progress }}%</span></div><div class="progress-track"><div class="progress-fill" style="--w: {{ project.stage_progress }}%" data-w="{{ project.stage_progress }}"></div></div></div>
+              <div class="mt-6"><div class="mb-1.5 flex justify-between text-[11px] font-bold"><span class="uppercase tracking-wider text-slate-400">Progress</span><span class="text-[#ef6c45]">{{ project.stage_progress }}%</span></div><div class="progress-track"><div class="progress-fill go" style="--w: {{ project.stage_progress }}%"></div></div></div>
               {% endif %}
-              <div class="mt-5 flex  justify-between border-t border-[#10252a]/10 pt-4 text-xs"><span class="font-semibold text-slate-500">{{ project.implementing_agency|default:'Public delivery agency' }}</span><span class="font-bold text-[#10252a]">{% if project.project_Budgeting %}KES {{ project.project_Budgeting|floatformat:0 }}{% else %}Budget pending{% endif %}</span></div></div>
+              <div class="mt-6 flex justify-between border-t border-[#10252a]/8 pt-5 text-sm"><span class="font-semibold text-slate-500 truncate max-w-[55%]">{{ project.implementing_agency|default:'Public delivery agency' }}</span><span class="font-bold text-[#10252a]">{% if project.project_Budgeting %}KES {{ project.project_Budgeting|intcomma }}{% else %}Budget pending{% endif %}</span></div>
+            </div>
           </article>
           {% empty %}
-          <div class="rounded-2xl border border-dashed border-[#10252a]/20 bg-white p-10 text-center md:col-span-2 lg:col-span-3"><i class="fas fa-folder-open text-3xl text-[#ef6c45]"></i><h3 class="display mt-4 text-xl font-bold">The register is being prepared.</h3><p class="mt-2 text-sm text-slate-500">Public projects will appear here as they are published.</p></div>
+          <div class="rounded-2xl border border-dashed border-[#10252a]/20 bg-white p-12 text-center md:col-span-2 lg:col-span-3"><i class="fas fa-folder-open text-4xl text-[#ef6c45] mb-4"></i><h3 class="display mt-2 text-xl font-bold text-[#10252a]">The register is being prepared.</h3><p class="mt-3 text-sm text-slate-500">Public projects will appear here as they are published.</p></div>
           {% endfor %}
         </div>
       </div>
@@ -272,20 +286,7 @@
       </div>
     </section>
 
-    <!-- Newsletter / alerts -->
-    <section class="px-5 pb-20 lg:px-8 lg:pb-28">
-      <div class="mx-auto  rounded-3xl border border-[#10252a]/10 bg-white p-8 shadow-sm sm:p-12 reveal">
-        <div class="grid  gap-8 lg:grid-cols-2">
-          <div><p class="text-xs font-bold uppercase tracking-[.25em] text-[#ef6c45]">Stay in the loop</p><h2 class="display mt-3 text-3xl font-bold">Get project alerts for your county.</h2><p class="mt-3 text-sm leading-6 text-slate-600">A quick update whenever a project near you starts, progresses, or is completed. No spam — just the work that matters to you.</p></div>
-          <form method="post" action="{% url 'contactus' %}" class="flex flex-col gap-3 sm:flex-row">
-            <input type="email" name="email" required placeholder="you@example.com" class="w-full rounded-xl border border-[#10252a]/15 px-4 py-3.5 text-sm outline-none transition focus:border-[#ef6c45] focus:ring-2 focus:ring-[#ef6c45]/20">
-            <button type="submit" class="shrink-0 rounded-xl bg-[#ef6c45] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#db5735]">Notify me <i class="fas fa-bell ml-1 text-xs"></i></button>
-          </form>
-        </div>
-      </div>
-    </section>
 
-    <section class="px-5 pb-20 lg:px-8 lg:pb-28"><div class="mx-auto  overflow-hidden rounded-2xl bg-[#ef6c45] px-7 py-12 text-white sm:px-12 lg:flex lg: lg:justify-between"><div><p class="text-xs font-bold uppercase tracking-[.25em] text-white/70">Your view matters</p><h2 class="display mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">Make the work around you easier to see.</h2><p class="mt-3 max-w-xl text-base text-white/80">Create your free account to follow projects, send feedback, and stay close to delivery.</p></div><div class="mt-7 flex flex-wrap gap-3 lg:mt-0"><a href="{% url 'registrationpage' %}" class="rounded-lg bg-[#10252a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1c3b40]">Create account</a><a href="{% url 'login' %}" class="rounded-lg border border-white/50 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Sign in</a></div></div></section>
   </main>
 
   <footer class="relative z-10 border-t border-[#10252a]/10 bg-[#10252a] px-5 py-10 text-white lg:px-8"><div class="mx-auto flex  flex-col gap-8 md:flex-row md:items-end md:justify-between"><div><div class="flex  gap-3"><span class="flex h-9 w-9  justify-center rounded-lg bg-[#ef6c45] font-bold">G</span><strong class="display text-lg">GovTracker</strong></div><p class="mt-3 max-w-sm text-sm leading-6 text-white/55">A shared public record for understanding and participating in government development.</p></div><div class="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/65"><a href="#projects" class="hover:text-white">Projects</a><a href="{% url 'comment_list' %}" class="hover:text-white">Feedback</a><a href="{% url 'contactus' %}" class="hover:text-white">Contact</a><a href="{% url 'login' %}" class="hover:text-white">Sign in</a></div></div><div class="mx-auto mt-8  border-t border-white/10 pt-5 text-xs text-white/40">© 2026 GovTracker Kenya. Built for clearer public service.</div></footer>

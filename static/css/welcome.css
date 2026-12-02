@@ -21,10 +21,10 @@
     .rise-delay { animation: rise .7s .15s ease both; }
     .rise-delay-2 { animation: rise .7s .3s ease both; }
     @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-    .project-card:hover img { transform: scale(1.045); }
+    .project-card:hover img { transform: scale(1.05); }
     .project-card img { transition: transform .6s ease; }
-  .project-card > div:first-child { height: 12rem !important; max-height: 12rem; }
-  .project-card > div:first-child img { position: absolute; inset: 0; height: 100% !important; width: 100% !important; object-fit: cover !important; }
+    .project-card > div:first-child { height: 20rem !important; max-height: 20rem; }
+    .project-card > div:first-child img { position: absolute; inset: 0; height: 100% !important; width: 100% !important; object-fit: cover !important; }
     .menu-open { display: flex !important; }
     /* ── Scroll reveal ── */
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }

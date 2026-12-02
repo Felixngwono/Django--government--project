@@ -1,0 +1,331 @@
+--
+-- Create model User
+--
+CREATE TABLE `member_user` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `password` varchar(128) NOT NULL, `last_login` datetime(6) NULL, `is_superuser` bool NOT NULL, `first_name` varchar(150) NOT NULL, `last_name` varchar(150) NOT NULL, `is_staff` bool NOT NULL, `is_active` bool NOT NULL, `date_joined` datetime(6) NOT NULL, `email` varchar(254) NOT NULL UNIQUE, `username` varchar(20) NOT NULL UNIQUE, `name` varchar(50) NULL, `role` varchar(20) NOT NULL, `bio` longtext NULL, `avatar` varchar(100) NULL, `profile` varchar(100) NULL, `phone_number` varchar(20) NULL, `location` varchar(255) NULL, `organization` varchar(255) NULL, `verification_status` varchar(20) NOT NULL, `is_enduser` bool NOT NULL, `is_verified` bool NOT NULL, `two_factor_enabled` bool NOT NULL, `last_login_ip` char(39) NULL, `updated` datetime(6) NOT NULL, `created_at` datetime(6) NULL);
+CREATE TABLE `member_user_groups` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `user_id` bigint NOT NULL, `group_id` integer NOT NULL);
+CREATE TABLE `member_user_user_permissions` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `user_id` bigint NOT NULL, `permission_id` integer NOT NULL);
+--
+-- Create model Budget
+--
+CREATE TABLE `member_budget` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `allocated_amount` numeric(15, 2) NOT NULL, `spent_amount` numeric(15, 2) NOT NULL, `fiscal_year` varchar(10) NULL, `last_updated` datetime(6) NOT NULL, `notes` longtext NULL);
+--
+-- Create model Contact
+--
+CREATE TABLE `member_contact` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `email` varchar(254) NOT NULL, `subject` varchar(255) NULL, `message` longtext NOT NULL, `is_replied` bool NOT NULL, `created_at` datetime(6) NULL);
+--
+-- Create model Contractor
+--
+CREATE TABLE `member_contractor` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(255) NULL, `company` varchar(255) NULL, `phone` varchar(20) NULL, `email` varchar(254) NULL, `location` varchar(255) NULL, `profile` varchar(100) NULL, `registration_no` varchar(100) NULL, `category` varchar(100) NULL, `is_blacklisted` bool NOT NULL, `blacklist_reason` longtext NULL, `created_at` datetime(6) NULL);
+--
+-- Create model District
+--
+CREATE TABLE `member_district` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL);
+--
+-- Create model Project
+--
+CREATE TABLE `member_project` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `reference_code` varchar(50) NULL UNIQUE, `project_title` varchar(200) NULL, `project_description` longtext NULL, `project_location` varchar(200) NULL, `implementing_agency` varchar(200) NULL, `supervising_agency` varchar(200) NULL, `project_Budgeting` numeric(15, 2) NULL, `amount_spent` numeric(15, 2) NULL, `funding_source` varchar(255) NULL, `images` varchar(100) NULL, `cover_image` varchar(100) NULL, `start_date` date NULL, `end_date` date NULL, `actual_end_date` date NULL, `beneficiaries` longtext NULL, `stakeholders` longtext NULL, `project_manager` varchar(100) NULL, `project_contractor` varchar(100) NULL, `contact_email` varchar(254) NULL, `project_status` varchar(20) NULL, `priority` varchar(10) NOT NULL, `is_public` bool NOT NULL, `is_featured` bool NOT NULL, `ai_summary` longtext NULL, `ai_risk_score` double precision NULL, `ai_completion_estimate` date NULL, `impact` longtext NULL, `progress` longtext NULL, `remarks` longtext NULL, `progress_update` datetime(6) NULL, `created_at` datetime(6) NULL, `updated_at` datetime(6) NULL);
+--
+-- Create model ProjectCategory
+--
+CREATE TABLE `member_projectcategory` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `description` longtext NOT NULL, `icon` varchar(50) NOT NULL, `color` varchar(10) NOT NULL);
+--
+-- Create model ProjectStage
+--
+CREATE TABLE `member_projectstage` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `stage_name` varchar(30) NOT NULL, `description` longtext NULL, `start_date` date NULL, `end_date` date NULL, `progress_percentage` numeric(5, 2) NOT NULL, `is_current` bool NOT NULL, `order` integer UNSIGNED NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model Region
+--
+CREATE TABLE `member_region` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `code` varchar(20) NOT NULL UNIQUE);
+--
+-- Create model Team
+--
+CREATE TABLE `member_team` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `role` varchar(100) NOT NULL, `image` varchar(100) NULL, `description` longtext NULL, `facebook` varchar(200) NULL, `instagram` varchar(200) NULL, `twitter` varchar(200) NULL, `linkedin` varchar(200) NULL, `whatsapp` varchar(20) NULL, `created_at` datetime(6) NULL);
+--
+-- Create model Tender
+--
+CREATE TABLE `member_tender` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `reference_number` varchar(100) NULL UNIQUE, `title` varchar(255) NULL, `description` longtext NULL, `procurement_method` varchar(20) NOT NULL, `estimated_budget` numeric(15, 2) NULL, `opening_date` date NULL, `closing_date` date NULL, `eligibility_criteria` longtext NULL, `evaluation_criteria` longtext NULL, `status` varchar(20) NOT NULL, `document` varchar(100) NULL, `is_published` bool NOT NULL, `award_date` date NULL, `award_amount` numeric(15, 2) NULL, `created_at` datetime(6) NULL, `awarded_to_id` bigint NULL, `created_by_id` bigint NULL, `project_id` bigint NULL);
+--
+-- Create model UserPermissionGroup
+--
+CREATE TABLE `member_userpermissiongroup` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `roles` json NOT NULL, `permissions` json NOT NULL, `created_at` datetime(6) NOT NULL);
+--
+-- Create model UserActivity
+--
+CREATE TABLE `member_useractivity` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `action` varchar(20) NOT NULL, `description` varchar(500) NOT NULL, `ip_address` char(39) NULL, `metadata` json NOT NULL, `created_at` datetime(6) NOT NULL, `user_id` bigint NOT NULL);
+--
+-- Create model Testimonial
+--
+CREATE TABLE `member_testimonial` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NULL, `content` longtext NULL, `phone_number` varchar(15) NULL, `image` varchar(100) NULL, `rating` smallint UNSIGNED NOT NULL, `is_approved` bool NOT NULL, `is_featured` bool NOT NULL, `moderation_note` longtext NOT NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `project_id` bigint NULL, `user_id` bigint NULL);
+--
+-- Create model TenderEvaluationCriteria
+--
+CREATE TABLE `member_tenderevaluationcriteria` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `criterion` varchar(255) NOT NULL, `weight` double precision NOT NULL, `description` longtext NOT NULL, `tender_id` bigint NOT NULL);
+--
+-- Create model TenderApplication
+--
+CREATE TABLE `member_tenderapplication` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `company_name` varchar(200) NULL, `company_email` varchar(254) NULL, `company_phone` varchar(20) NULL, `proposal_document` varchar(100) NULL, `cover_letter` varchar(100) NULL, `bid_amount` numeric(15, 2) NULL, `technical_score` double precision NOT NULL, `financial_score` double precision NOT NULL, `total_score` double precision NOT NULL, `status` varchar(20) NOT NULL, `evaluator_notes` longtext NULL, `submitted_at` datetime(6) NOT NULL, `ai_technical_assessment` longtext NULL, `ai_financial_assessment` longtext NULL, `ai_recommendation` varchar(50) NULL, `applicant_id` bigint NULL, `tender_id` bigint NULL);
+--
+-- Create model Stakeholder
+--
+CREATE TABLE `member_stakeholder` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(255) NOT NULL, `contact_details` longtext NOT NULL, `role_in_program` longtext NOT NULL, `organization` varchar(255) NULL, `project_id` bigint NULL);
+--
+-- Create model StageReport
+--
+CREATE TABLE `member_stagereport` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `description` longtext NOT NULL, `progress_percentage` integer NOT NULL, `location` varchar(255) NOT NULL, `photo` varchar(100) NULL, `weather_conditions` varchar(100) NULL, `workforce_count` integer NULL, `created_at` datetime(6) NOT NULL, `contractor_id` bigint NULL, `project_id` bigint NOT NULL, `reported_by_id` bigint NULL, `stage_id` bigint NOT NULL);
+--
+-- Create model ReportIssue
+--
+CREATE TABLE `member_reportissue` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NULL, `issue_description` longtext NOT NULL, `evidence` varchar(100) NULL, `severity` varchar(10) NOT NULL, `status` varchar(20) NOT NULL, `resolved` bool NOT NULL, `resolution_notes` longtext NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `project_id` bigint NOT NULL, `resolved_by_id` bigint NULL, `user_id` bigint NULL);
+--
+-- Create model ProjectUpdate
+--
+CREATE TABLE `member_projectupdate` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `description` longtext NOT NULL, `image` varchar(100) NULL, `update_date` datetime(6) NOT NULL, `posted_by_id` bigint NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProjectTag
+--
+CREATE TABLE `member_projecttag` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `tag` varchar(50) NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProjectRisk
+--
+CREATE TABLE `member_projectrisk` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `risk_description` longtext NULL, `risk_level` varchar(10) NOT NULL, `likelihood` varchar(10) NULL, `impact_rating` varchar(10) NULL, `mitigation_plan` longtext NULL, `status` varchar(10) NOT NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `owner_id` bigint NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProjectReport
+--
+CREATE TABLE `member_projectreport` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `report_title` varchar(255) NOT NULL, `report_file` varchar(100) NOT NULL, `report_date` datetime(6) NOT NULL, `prepared_by_id` bigint NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProjectExpense
+--
+CREATE TABLE `member_projectexpense` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NULL, `category` varchar(20) NULL, `amount` numeric(15, 2) NULL, `description` longtext NULL, `receipt` varchar(100) NULL, `date` date NULL, `project_id` bigint NULL, `recorded_by_id` bigint NULL);
+--
+-- Create model ProjectDocument
+--
+CREATE TABLE `member_projectdocument` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(200) NOT NULL, `category` varchar(20) NOT NULL, `file` varchar(100) NOT NULL, `uploaded_at` datetime(6) NOT NULL, `project_id` bigint NOT NULL, `uploaded_by_id` bigint NULL);
+--
+-- Create model Project_type
+--
+CREATE TABLE `member_project_type` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `name` varchar(100) NOT NULL, `description` longtext NOT NULL, `is_active` bool NOT NULL, `created_at` datetime(6) NULL, `updated_at` datetime(6) NULL, `created_by_id` bigint NULL);
+CREATE TABLE `member_project_type_project_Types` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `project_type_id` bigint NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model Project_Division
+--
+CREATE TABLE `member_project_division` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `project_type_id` bigint NULL);
+CREATE TABLE `member_project_division_project_name` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `project_division_id` bigint NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Add field category to project
+--
+ALTER TABLE `member_project` ADD COLUMN `category_id` bigint NULL , ADD CONSTRAINT `member_project_category_id_1fedb6ef_fk_member_projectcategory_id` FOREIGN KEY (`category_id`) REFERENCES `member_projectcategory`(`id`);
+--
+-- Add field created_by to project
+--
+ALTER TABLE `member_project` ADD COLUMN `created_by_id` bigint NULL , ADD CONSTRAINT `member_project_created_by_id_7c1552d2_fk_member_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `member_user`(`id`);
+--
+-- Add field district to project
+--
+ALTER TABLE `member_project` ADD COLUMN `district_id` bigint NULL , ADD CONSTRAINT `member_project_district_id_cfa349e8_fk_member_district_id` FOREIGN KEY (`district_id`) REFERENCES `member_district`(`id`);
+--
+-- Create model ProgressUpdate
+--
+CREATE TABLE `member_progressupdate` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `description` longtext NOT NULL, `progress_percentage` integer NOT NULL, `challenges` longtext NULL, `next_steps` longtext NULL, `date_reported` datetime(6) NOT NULL, `project_id` bigint NOT NULL, `reported_by_id` bigint NULL, `stage_id` bigint NULL);
+--
+-- Create model ProgressReport
+--
+CREATE TABLE `member_progressreport` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `report_title` varchar(255) NOT NULL, `description` longtext NOT NULL, `report_file` varchar(100) NOT NULL, `created_at` datetime(6) NOT NULL, `created_by_id` bigint NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProgramImpact
+--
+CREATE TABLE `member_programimpact` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `metric_name` varchar(255) NOT NULL, `metric_value` double precision NOT NULL, `unit` varchar(50) NULL, `measurement_date` date NOT NULL, `verified` bool NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model ProgramFunding
+--
+CREATE TABLE `member_programfunding` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `amount` numeric(15, 2) NOT NULL, `funding_source` varchar(255) NOT NULL, `funding_type` varchar(50) NOT NULL, `date_funded` datetime(6) NOT NULL, `reference` varchar(100) NULL, `project_id` bigint NOT NULL);
+--
+-- Create model PDF
+--
+CREATE TABLE `member_pdf` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NULL, `document` varchar(100) NULL, `pdf_file` varchar(100) NULL, `uploaded_at` datetime(6) NULL, `project_title` varchar(255) NULL, `project_status` varchar(100) NULL, `implementing_agency` varchar(255) NULL, `project_id` bigint NULL);
+--
+-- Create model Participation
+--
+CREATE TABLE `member_participation` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `content` longtext NULL, `joined_at` datetime(6) NOT NULL, `is_active` bool NOT NULL, `project_id` bigint NOT NULL, `user_id` bigint NOT NULL);
+--
+-- Create model Notification
+--
+CREATE TABLE `member_notification` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `notification_type` varchar(20) NULL, `title` varchar(255) NULL, `message` longtext NULL, `link` varchar(255) NULL, `is_read` bool NOT NULL, `created_at` datetime(6) NOT NULL, `recipient_id` bigint NULL);
+--
+-- Create model Milestone
+--
+CREATE TABLE `member_milestone` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `description` longtext NOT NULL, `due_date` date NULL, `completion_date` date NULL, `progress_percentage` integer NOT NULL, `status` varchar(20) NOT NULL, `project_id` bigint NOT NULL, `stage_id` bigint NULL);
+--
+-- Create model Media
+--
+CREATE TABLE `member_media` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `file` varchar(100) NOT NULL, `media_type` varchar(10) NOT NULL, `caption` varchar(255) NULL, `uploaded_at` datetime(6) NOT NULL, `project_id` bigint NULL, `uploaded_by_id` bigint NULL);
+--
+-- Create model GovernmentRequest
+--
+CREATE TABLE `member_governmentrequest` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `description` longtext NOT NULL, `category` varchar(50) NOT NULL, `location` varchar(255) NOT NULL, `image` varchar(100) NULL, `status` varchar(20) NOT NULL, `ai_category_suggestion` varchar(50) NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `assigned_to_id` bigint NULL, `citizen_id` bigint NOT NULL);
+--
+-- Create model Feedback
+--
+CREATE TABLE `member_feedback` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `full_name` varchar(50) NULL, `email` varchar(254) NOT NULL, `phone_number` varchar(15) NULL, `feedback` longtext NULL, `rating` integer NULL, `created_at` datetime(6) NULL, `project_id` bigint NULL);
+--
+-- Add field region to district
+--
+ALTER TABLE `member_district` ADD COLUMN `region_id` bigint NOT NULL , ADD CONSTRAINT `member_district_region_id_1fcf8d79_fk_member_region_id` FOREIGN KEY (`region_id`) REFERENCES `member_region`(`id`);
+--
+-- Create model ContractorRating
+--
+CREATE TABLE `member_contractorrating` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `quality_score` integer NOT NULL, `speed_score` integer NOT NULL, `compliance_score` integer NOT NULL, `comment` longtext NULL, `created_at` datetime(6) NULL, `contractor_id` bigint NULL, `project_id` bigint NOT NULL, `rated_by_id` bigint NULL);
+--
+-- Create model ContractorDocument
+--
+CREATE TABLE `member_contractordocument` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `doc_type` varchar(20) NOT NULL, `file` varchar(100) NOT NULL, `expiry_date` date NULL, `uploaded_at` datetime(6) NOT NULL, `contractor_id` bigint NOT NULL);
+--
+-- Add field projects to contractor
+--
+CREATE TABLE `member_contractor_projects` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `contractor_id` bigint NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model Comment
+--
+CREATE TABLE `member_comment` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `content` longtext NOT NULL, `is_flagged` bool NOT NULL, `created_at` datetime(6) NOT NULL, `parent_id` bigint NULL, `project_id` bigint NOT NULL, `user_id` bigint NOT NULL);
+--
+-- Create model CitizenSubmission
+--
+CREATE TABLE `member_citizensubmission` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `message` longtext NOT NULL, `category` varchar(20) NOT NULL, `status` varchar(20) NOT NULL, `attachment` varchar(100) NULL, `response` longtext NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `project_id` bigint NULL, `user_id` bigint NOT NULL);
+--
+-- Create model CitizenEvidence
+--
+CREATE TABLE `member_citizenevidence` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `description` longtext NOT NULL, `location` varchar(255) NOT NULL, `image` varchar(100) NULL, `is_verified` bool NOT NULL, `created_at` datetime(6) NOT NULL, `project_id` bigint NOT NULL, `stage_id` bigint NOT NULL, `user_id` bigint NOT NULL, `verified_by_id` bigint NULL);
+--
+-- Create model BudgetRevision
+--
+CREATE TABLE `member_budgetrevision` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `old_amount` numeric(15, 2) NOT NULL, `new_amount` numeric(15, 2) NOT NULL, `reason` longtext NOT NULL, `revised_at` datetime(6) NOT NULL, `approved_by_id` bigint NULL, `budget_id` bigint NOT NULL);
+--
+-- Add field project to budget
+--
+ALTER TABLE `member_budget` ADD COLUMN `project_id` bigint NOT NULL , ADD CONSTRAINT `member_budget_project_id_b627c00d_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project`(`id`);
+--
+-- Create model AuditLog
+--
+CREATE TABLE `member_auditlog` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `action` varchar(255) NOT NULL, `model_name` varchar(100) NULL, `object_id` integer NULL, `changes` json NOT NULL, `timestamp` datetime(6) NOT NULL, `ip_address` char(39) NULL, `project_id` bigint NULL, `user_id` bigint NULL);
+--
+-- Create model Announcement
+--
+CREATE TABLE `member_announcement` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `message` longtext NOT NULL, `level` varchar(20) NOT NULL, `is_active` bool NOT NULL, `target_roles` json NOT NULL, `expires_at` datetime(6) NULL, `created_at` datetime(6) NOT NULL, `created_by_id` bigint NULL);
+--
+-- Create model AISearchLog
+--
+CREATE TABLE `member_aisearchlog` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `query` longtext NOT NULL, `results` json NOT NULL, `model` varchar(100) NOT NULL, `latency_ms` integer NULL, `created_at` datetime(6) NOT NULL, `user_id` bigint NULL);
+--
+-- Create model AIReportGeneration
+--
+CREATE TABLE `member_aireportgeneration` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `report_type` varchar(50) NOT NULL, `prompt` longtext NOT NULL, `output` longtext NOT NULL, `status` varchar(20) NOT NULL, `model` varchar(100) NOT NULL, `created_at` datetime(6) NOT NULL, `project_id` bigint NULL, `requested_by_id` bigint NULL);
+--
+-- Create model AIProjectAnalysis
+--
+CREATE TABLE `member_aiprojectanalysis` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `analysis_type` varchar(20) NOT NULL, `summary` longtext NOT NULL, `data` json NOT NULL, `confidence` double precision NOT NULL, `model` varchar(100) NOT NULL, `created_at` datetime(6) NOT NULL, `is_latest` bool NOT NULL, `project_id` bigint NOT NULL);
+--
+-- Create model AIIssueAssessment
+--
+CREATE TABLE `member_aiissueassessment` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `category` varchar(50) NOT NULL, `urgency` varchar(20) NOT NULL, `confidence` smallint UNSIGNED NOT NULL, `summary` longtext NOT NULL, `recommended_action` longtext NOT NULL, `model` varchar(100) NOT NULL, `provider` varchar(30) NOT NULL, `review_status` varchar(20) NOT NULL, `reviewed_at` datetime(6) NULL, `created_at` datetime(6) NOT NULL, `issue_id` bigint NOT NULL, `reviewed_by_id` bigint NULL);
+--
+-- Create model AIChatSession
+--
+CREATE TABLE `member_aichatsession` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(120) NOT NULL, `context` json NOT NULL, `created_at` datetime(6) NOT NULL, `updated_at` datetime(6) NOT NULL, `user_id` bigint NOT NULL);
+--
+-- Create model AIChatMessage
+--
+CREATE TABLE `member_aichatmessage` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `role` varchar(12) NOT NULL, `content` longtext NOT NULL, `model` varchar(100) NOT NULL, `tokens` integer NULL, `feedback` varchar(10) NULL, `created_at` datetime(6) NOT NULL, `session_id` bigint NOT NULL);
+--
+-- Create model Activity
+--
+CREATE TABLE `member_activity` (`id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY, `title` varchar(255) NOT NULL, `description` longtext NOT NULL, `activity_date` datetime(6) NOT NULL, `project_id` bigint NOT NULL);
+ALTER TABLE `member_user_groups` ADD CONSTRAINT `member_user_groups_user_id_group_id_319d015e_uniq` UNIQUE (`user_id`, `group_id`);
+ALTER TABLE `member_user_groups` ADD CONSTRAINT `member_user_groups_user_id_b92f2689_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_user_groups` ADD CONSTRAINT `member_user_groups_group_id_0e94112f_fk_auth_group_id` FOREIGN KEY (`group_id`) REFERENCES `auth_group` (`id`);
+ALTER TABLE `member_user_user_permissions` ADD CONSTRAINT `member_user_user_permissions_user_id_permission_id_decb7580_uniq` UNIQUE (`user_id`, `permission_id`);
+ALTER TABLE `member_user_user_permissions` ADD CONSTRAINT `member_user_user_permissions_user_id_21f02833_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_user_user_permissions` ADD CONSTRAINT `member_user_user_per_permission_id_01ea1829_fk_auth_perm` FOREIGN KEY (`permission_id`) REFERENCES `auth_permission` (`id`);
+ALTER TABLE `member_projectstage` ADD CONSTRAINT `member_projectstage_project_id_cb598c4c_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_tender` ADD CONSTRAINT `member_tender_awarded_to_id_c4c311c2_fk_member_contractor_id` FOREIGN KEY (`awarded_to_id`) REFERENCES `member_contractor` (`id`);
+ALTER TABLE `member_tender` ADD CONSTRAINT `member_tender_created_by_id_e96f1036_fk_member_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_tender` ADD CONSTRAINT `member_tender_project_id_eec6df9c_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_useractivity` ADD CONSTRAINT `member_useractivity_user_id_ea84d9e5_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_testimonial` ADD CONSTRAINT `member_testimonial_project_id_92842831_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_testimonial` ADD CONSTRAINT `member_testimonial_user_id_65fb1b25_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_tenderevaluationcriteria` ADD CONSTRAINT `member_tenderevaluat_tender_id_0be09879_fk_member_te` FOREIGN KEY (`tender_id`) REFERENCES `member_tender` (`id`);
+ALTER TABLE `member_tenderapplication` ADD CONSTRAINT `member_tenderapplication_applicant_id_3915db1a_fk_member_user_id` FOREIGN KEY (`applicant_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_tenderapplication` ADD CONSTRAINT `member_tenderapplication_tender_id_b6b30ec7_fk_member_tender_id` FOREIGN KEY (`tender_id`) REFERENCES `member_tender` (`id`);
+ALTER TABLE `member_stakeholder` ADD CONSTRAINT `member_stakeholder_project_id_d5505ab5_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_stagereport` ADD CONSTRAINT `member_stagereport_contractor_id_f03a035e_fk_member_co` FOREIGN KEY (`contractor_id`) REFERENCES `member_contractor` (`id`);
+ALTER TABLE `member_stagereport` ADD CONSTRAINT `member_stagereport_project_id_2f86d019_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_stagereport` ADD CONSTRAINT `member_stagereport_reported_by_id_9ec68722_fk_member_user_id` FOREIGN KEY (`reported_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_stagereport` ADD CONSTRAINT `member_stagereport_stage_id_d929cb5b_fk_member_projectstage_id` FOREIGN KEY (`stage_id`) REFERENCES `member_projectstage` (`id`);
+ALTER TABLE `member_reportissue` ADD CONSTRAINT `member_reportissue_project_id_f4f92cf2_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_reportissue` ADD CONSTRAINT `member_reportissue_resolved_by_id_d3cf28b8_fk_member_user_id` FOREIGN KEY (`resolved_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_reportissue` ADD CONSTRAINT `member_reportissue_user_id_8428b576_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_projectupdate` ADD CONSTRAINT `member_projectupdate_posted_by_id_22ea96b4_fk_member_user_id` FOREIGN KEY (`posted_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_projectupdate` ADD CONSTRAINT `member_projectupdate_project_id_acfbfe5f_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projecttag` ADD CONSTRAINT `member_projecttag_project_id_0f8e20b8_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projectrisk` ADD CONSTRAINT `member_projectrisk_owner_id_6b750a4e_fk_member_user_id` FOREIGN KEY (`owner_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_projectrisk` ADD CONSTRAINT `member_projectrisk_project_id_7970b704_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projectreport` ADD CONSTRAINT `member_projectreport_prepared_by_id_a5ce8371_fk_member_user_id` FOREIGN KEY (`prepared_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_projectreport` ADD CONSTRAINT `member_projectreport_project_id_bad07590_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projectexpense` ADD CONSTRAINT `member_projectexpense_project_id_1270713e_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projectexpense` ADD CONSTRAINT `member_projectexpense_recorded_by_id_9520805a_fk_member_user_id` FOREIGN KEY (`recorded_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_projectdocument` ADD CONSTRAINT `member_projectdocument_project_id_5926d0a7_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_projectdocument` ADD CONSTRAINT `member_projectdocument_uploaded_by_id_bb3bf02c_fk_member_user_id` FOREIGN KEY (`uploaded_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_project_type` ADD CONSTRAINT `member_project_type_created_by_id_4778b93e_fk_member_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_project_type_project_Types` ADD CONSTRAINT `member_project_type_proj_project_type_id_project__1f3749b1_uniq` UNIQUE (`project_type_id`, `project_id`);
+ALTER TABLE `member_project_type_project_Types` ADD CONSTRAINT `member_project_type__project_type_id_4abcf524_fk_member_pr` FOREIGN KEY (`project_type_id`) REFERENCES `member_project_type` (`id`);
+ALTER TABLE `member_project_type_project_Types` ADD CONSTRAINT `member_project_type__project_id_e539db4a_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_project_division` ADD CONSTRAINT `member_project_divis_project_type_id_68de0c34_fk_member_pr` FOREIGN KEY (`project_type_id`) REFERENCES `member_project_type` (`id`);
+ALTER TABLE `member_project_division_project_name` ADD CONSTRAINT `member_project_division__project_division_id_proj_a1bb18a0_uniq` UNIQUE (`project_division_id`, `project_id`);
+ALTER TABLE `member_project_division_project_name` ADD CONSTRAINT `member_project_divis_project_division_id_bc956edc_fk_member_pr` FOREIGN KEY (`project_division_id`) REFERENCES `member_project_division` (`id`);
+ALTER TABLE `member_project_division_project_name` ADD CONSTRAINT `member_project_divis_project_id_f42ddc82_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_progressupdate` ADD CONSTRAINT `member_progressupdate_project_id_881833b1_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_progressupdate` ADD CONSTRAINT `member_progressupdate_reported_by_id_fa7a7674_fk_member_user_id` FOREIGN KEY (`reported_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_progressupdate` ADD CONSTRAINT `member_progressupdat_stage_id_f25b3d0b_fk_member_pr` FOREIGN KEY (`stage_id`) REFERENCES `member_projectstage` (`id`);
+ALTER TABLE `member_progressreport` ADD CONSTRAINT `member_progressreport_created_by_id_b1f419d5_fk_member_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_progressreport` ADD CONSTRAINT `member_progressreport_project_id_9c0c419e_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_programimpact` ADD CONSTRAINT `member_programimpact_project_id_233982f5_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_programfunding` ADD CONSTRAINT `member_programfunding_project_id_0c234922_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_pdf` ADD CONSTRAINT `member_pdf_project_id_3ae9bb6f_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_participation` ADD CONSTRAINT `member_participation_project_id_654a0392_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_participation` ADD CONSTRAINT `member_participation_user_id_87e6bb26_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_notification` ADD CONSTRAINT `member_notification_recipient_id_6a3177d9_fk_member_user_id` FOREIGN KEY (`recipient_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_milestone` ADD CONSTRAINT `member_milestone_project_id_d936f2d8_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_milestone` ADD CONSTRAINT `member_milestone_stage_id_25e95054_fk_member_projectstage_id` FOREIGN KEY (`stage_id`) REFERENCES `member_projectstage` (`id`);
+ALTER TABLE `member_media` ADD CONSTRAINT `member_media_project_id_b91ac4bd_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_media` ADD CONSTRAINT `member_media_uploaded_by_id_d26ed8dd_fk_member_user_id` FOREIGN KEY (`uploaded_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_governmentrequest` ADD CONSTRAINT `member_governmentreq_assigned_to_id_92671ada_fk_member_us` FOREIGN KEY (`assigned_to_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_governmentrequest` ADD CONSTRAINT `member_governmentrequest_citizen_id_0e8ec8f8_fk_member_user_id` FOREIGN KEY (`citizen_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_feedback` ADD CONSTRAINT `member_feedback_project_id_716ce9e3_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_contractorrating` ADD CONSTRAINT `member_contractorrat_contractor_id_178933fa_fk_member_co` FOREIGN KEY (`contractor_id`) REFERENCES `member_contractor` (`id`);
+ALTER TABLE `member_contractorrating` ADD CONSTRAINT `member_contractorrating_project_id_30a25827_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_contractorrating` ADD CONSTRAINT `member_contractorrating_rated_by_id_a6b6aa3c_fk_member_user_id` FOREIGN KEY (`rated_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_contractordocument` ADD CONSTRAINT `member_contractordoc_contractor_id_86301d95_fk_member_co` FOREIGN KEY (`contractor_id`) REFERENCES `member_contractor` (`id`);
+ALTER TABLE `member_contractor_projects` ADD CONSTRAINT `member_contractor_projec_contractor_id_project_id_bc2bbd08_uniq` UNIQUE (`contractor_id`, `project_id`);
+ALTER TABLE `member_contractor_projects` ADD CONSTRAINT `member_contractor_pr_contractor_id_3a48a997_fk_member_co` FOREIGN KEY (`contractor_id`) REFERENCES `member_contractor` (`id`);
+ALTER TABLE `member_contractor_projects` ADD CONSTRAINT `member_contractor_pr_project_id_d495a68e_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_comment` ADD CONSTRAINT `member_comment_parent_id_ffa34bef_fk_member_comment_id` FOREIGN KEY (`parent_id`) REFERENCES `member_comment` (`id`);
+ALTER TABLE `member_comment` ADD CONSTRAINT `member_comment_project_id_3fa8114d_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_comment` ADD CONSTRAINT `member_comment_user_id_51d0677f_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_citizensubmission` ADD CONSTRAINT `member_citizensubmis_project_id_f79857c0_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_citizensubmission` ADD CONSTRAINT `member_citizensubmission_user_id_abd57c8e_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_citizenevidence` ADD CONSTRAINT `member_citizenevidence_project_id_113de4c6_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_citizenevidence` ADD CONSTRAINT `member_citizeneviden_stage_id_4239d11e_fk_member_pr` FOREIGN KEY (`stage_id`) REFERENCES `member_projectstage` (`id`);
+ALTER TABLE `member_citizenevidence` ADD CONSTRAINT `member_citizenevidence_user_id_afa2e230_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_citizenevidence` ADD CONSTRAINT `member_citizenevidence_verified_by_id_5a754207_fk_member_user_id` FOREIGN KEY (`verified_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_budgetrevision` ADD CONSTRAINT `member_budgetrevision_approved_by_id_e1e0994d_fk_member_user_id` FOREIGN KEY (`approved_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_budgetrevision` ADD CONSTRAINT `member_budgetrevision_budget_id_20c67e71_fk_member_budget_id` FOREIGN KEY (`budget_id`) REFERENCES `member_budget` (`id`);
+ALTER TABLE `member_auditlog` ADD CONSTRAINT `member_auditlog_project_id_7c6b0297_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_auditlog` ADD CONSTRAINT `member_auditlog_user_id_dc4bd04f_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_announcement` ADD CONSTRAINT `member_announcement_created_by_id_0c5ba019_fk_member_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_aisearchlog` ADD CONSTRAINT `member_aisearchlog_user_id_59254094_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_aireportgeneration` ADD CONSTRAINT `member_aireportgener_project_id_d87be761_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_aireportgeneration` ADD CONSTRAINT `member_aireportgener_requested_by_id_cdcd80ee_fk_member_us` FOREIGN KEY (`requested_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_aiprojectanalysis` ADD CONSTRAINT `member_aiprojectanal_project_id_d1bd0e14_fk_member_pr` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);
+ALTER TABLE `member_aiissueassessment` ADD CONSTRAINT `member_aiissueassess_issue_id_f8efd15a_fk_member_re` FOREIGN KEY (`issue_id`) REFERENCES `member_reportissue` (`id`);
+ALTER TABLE `member_aiissueassessment` ADD CONSTRAINT `member_aiissueassess_reviewed_by_id_6409d7ad_fk_member_us` FOREIGN KEY (`reviewed_by_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_aichatsession` ADD CONSTRAINT `member_aichatsession_user_id_351ab447_fk_member_user_id` FOREIGN KEY (`user_id`) REFERENCES `member_user` (`id`);
+ALTER TABLE `member_aichatmessage` ADD CONSTRAINT `member_aichatmessage_session_id_cfccf3e1_fk_member_ai` FOREIGN KEY (`session_id`) REFERENCES `member_aichatsession` (`id`);
+ALTER TABLE `member_activity` ADD CONSTRAINT `member_activity_project_id_67a37100_fk_member_project_id` FOREIGN KEY (`project_id`) REFERENCES `member_project` (`id`);

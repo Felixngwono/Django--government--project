@@ -1,0 +1,4 @@
+﻿id,project_name,project_type_id,allocated_budget,code,contact_email,contact_phone,created_at,description,head_of_division,head_user_id,image,is_active,name,office_location,updated_at
+1,Ground Breaking,1,20000000.00,TFD4QF1XD6,felixngwono@gmail.com,+971527318502,2026-08-20 04:35:20.558766,building of bridges accross the country,Eng Bob Marley,,divisions/08372a7b9de64e97936b3a4ed6d7aa79.jpg,1,building  bridge initiated,capital complex,2026-09-01 16:54:23.605229
+4,Initiation stage,,0.00,,,,2026-08-20 04:35:20.558766,,,,,1,,,2026-08-20 04:35:22.057113
+7,nile irrigation,29,0.00,,,,2026-08-20 04:35:20.558766,,,,,1,,,2026-08-20 04:35:22.057113

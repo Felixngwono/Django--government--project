@@ -613,6 +613,10 @@ def welcomingpage(request):
         )
         .order_by('-created_at')[:6]
     )
+    # Clean stray quote fragments sometimes present in stored descriptions.
+    for _p in projects:
+        if _p.project_description:
+            _p.project_description = _p.project_description.strip().strip('"').strip()
     testimonials = Testimonial.objects.filter(is_approved=True).only('name', 'content', 'image', 'rating', 'is_featured').order_by('-is_featured', '-created_at')[:5]
     public_projects = Project.objects.filter(is_public=True)
     project_metrics = {
